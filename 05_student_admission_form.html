@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Admission Form</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:32px 14px;background:linear-gradient(135deg,#dbeafe,#fce7f3);font-family:Arial,sans-serif;color:#1e293b}
+.form-card{max-width:650px;margin:auto;background:white;padding:30px;border-radius:22px;box-shadow:0 18px 50px #1e3a8a20}
+h1{text-align:center;margin:0 0 8px;color:#4338ca}.intro{text-align:center;color:#64748b;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:7px}.full{grid-column:1/-1}
+label{font-weight:bold;font-size:14px}input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}input:focus,select:focus{outline:2px solid #a5b4fc;border-color:#6366f1}
+.error{min-height:15px;color:#dc2626;font-size:12px}.submit{width:100%;margin-top:18px;padding:14px;border:0;border-radius:11px;background:#4f46e5;color:white;font-size:16px;font-weight:bold;cursor:pointer}.submit:hover{background:#4338ca}
+.message{display:none;margin-top:16px;padding:13px;border-radius:10px;background:#dcfce7;color:#166534;text-align:center}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.form-card{padding:22px}}
+</style>
+</head>
+<body>
+<main class="form-card">
+  <h1>Student Admission Form</h1><p class="intro">Enter your details to submit your admission application.</p>
+  <form id="admissionForm" novalidate>
+    <div class="grid">
+      <div class="field"><label for="name">Full Name *</label><input id="name" type="text" placeholder="Enter full name"><small class="error" id="nameError"></small></div>
+      <div class="field"><label for="dob">Date of Birth *</label><input id="dob" type="date"><small class="error" id="dobError"></small></div>
+      <div class="field"><label for="email">Email Address *</label><input id="email" type="text" placeholder="name@example.com"><small class="error" id="emailError"></small></div>
+      <div class="field"><label for="mobile">Mobile Number *</label><input id="mobile" type="tel" maxlength="10" placeholder="10-digit mobile number"><small class="error" id="mobileError"></small></div>
+      <div class="field"><label for="course">Course *</label><select id="course"><option value="">Select a course</option><option>B.E. Computer Science</option><option>B.E. Electronics</option><option>B.Tech. Information Technology</option><option>B.Sc. Computer Science</option><option>BCA</option></select><small class="error" id="courseError"></small></div>
+      <div class="field"><label for="password">Password *</label><input id="password" type="password" placeholder="At least 8 characters"><small class="error" id="passwordError"></small></div>
+      <div class="field full"><label for="address">Address *</label><input id="address" type="text" placeholder="Enter your address"><small class="error" id="addressError"></small></div>
+    </div>
+    <button class="submit" type="submit">Submit Application</button>
+    <div class="message" id="success" role="status">Application form validated successfully!</div>
+  </form>
+</main>
+<script>
+const form=document.getElementById("admissionForm");
+const fields=["name","dob","email","mobile","course","password","address"];
+function showError(id,message){document.getElementById(id+"Error").textContent=message;}
+form.addEventListener("submit",function(event){
+ event.preventDefault();let valid=true;
+ fields.forEach(id=>showError(id,""));
+ const name=document.getElementById("name").value.trim();
+ const dob=document.getElementById("dob").value;
+ const email=document.getElementById("email").value.trim();
+ const mobile=document.getElementById("mobile").value.trim();
+ const course=document.getElementById("course").value;
+ const password=document.getElementById("password").value;
+ const address=document.getElementById("address").value.trim();
+ if(!name){showError("name","Name is required.");valid=false;}
+ if(!dob){showError("dob","Date of birth is required.");valid=false;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError("email","Enter a valid email address.");valid=false;}
+ if(!/^[6-9]\d{9}$/.test(mobile)){showError("mobile","Enter a valid 10-digit mobile number.");valid=false;}
+ if(!course){showError("course","Please select a course.");valid=false;}
+ if(!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(password)){showError("password","Use at least 8 characters with a letter and a number.");valid=false;}
+ if(!address){showError("address","Address is required.");valid=false;}
+ document.getElementById("success").style.display=valid?"block":"none";
+ if(valid){form.reset();}
+});
+fields.forEach(id=>document.getElementById(id).addEventListener("input",()=>{showError(id,"");document.getElementById("success").style.display="none";}));
+</script>
+</body>
+</html>

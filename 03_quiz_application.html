@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Quiz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#ede9fe,#cffafe);font-family:Arial,sans-serif;color:#312e81}
+.quiz{width:min(680px,100%);background:white;border-radius:22px;padding:28px;box-shadow:0 18px 50px #312e8130}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}h1{margin:0;font-size:26px}.timer{background:#fef3c7;color:#92400e;padding:9px 13px;border-radius:20px;font-weight:bold}
+.progress{height:8px;background:#e2e8f0;border-radius:9px;margin:22px 0;overflow:hidden}.bar{height:100%;width:0;background:#7c3aed;transition:width .2s}
+.meta{color:#64748b;font-size:14px}h2{font-size:21px;line-height:1.4;margin:18px 0}
+.options{display:grid;gap:11px}.option{background:#f5f3ff;color:#312e81;text-align:left;border:2px solid transparent;padding:14px;border-radius:12px;font-size:16px;cursor:pointer}.option:hover{border-color:#a78bfa}.option.selected{background:#ede9fe;border-color:#7c3aed}
+.actions{display:flex;justify-content:flex-end;margin-top:22px}button.primary{border:0;background:#6d28d9;color:white;padding:13px 22px;border-radius:12px;font-weight:bold;font-size:15px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.result{text-align:center;padding:20px}.score{font-size:42px;font-weight:bold;color:#6d28d9;margin:15px}
+</style>
+</head>
+<body>
+<main class="quiz">
+  <div class="top"><h1>Knowledge Quiz</h1><div class="timer" id="timer">Time: 05:00</div></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <section id="quizBody">
+    <p class="meta" id="questionCount">Question 1 of 10</p>
+    <h2 id="question"></h2>
+    <div class="options" id="options"></div>
+    <div class="actions"><button class="primary" id="next" disabled>Next Question</button></div>
+  </section>
+  <section class="result" id="result" hidden></section>
+</main>
+<script>
+const questions=[
+ {q:"Which language is used to add interactivity to webpages?",o:["HTML","CSS","JavaScript","SQL"],a:2},
+ {q:"What does HTML stand for?",o:["HyperText Markup Language","HighText Machine Language","Hyper Tool Multi Language","Home Text Markup Language"],a:0},
+ {q:"Which CSS property changes text colour?",o:["font-style","color","background","text-size"],a:1},
+ {q:"Which symbol is used for a single-line comment in JavaScript?",o:["<!-- -->","//","**","##"],a:1},
+ {q:"Which method selects an element by its ID?",o:["getElementById()","getElementsByClass()","queryAll()","selectId()"],a:0},
+ {q:"Which HTML tag creates a hyperlink?",o:["<img>","<p>","<a>","<linktext>"],a:2},
+ {q:"Which keyword declares a block-scoped variable?",o:["var","let","define","dim"],a:1},
+ {q:"Which event occurs when a user clicks an element?",o:["onchange","onload","onclick","onhover"],a:2},
+ {q:"Which CSS layout system is one-dimensional?",o:["Flexbox","Database","Canvas","SVG"],a:0},
+ {q:"Which method converts a JSON string into a JavaScript object?",o:["JSON.stringify()","JSON.parse()","JSON.object()","parseJSONText()"],a:1}
+];
+let index=0,score=0,selected=null,seconds=300,finished=false;
+const $=id=>document.getElementById(id);
+function showQuestion(){
+ selected=null;$("questionCount").textContent=`Question ${index+1} of ${questions.length}`;
+ $("question").textContent=questions[index].q;$("bar").style.width=`${index/questions.length*100}%`;
+ $("options").innerHTML="";
+ questions[index].o.forEach((choice,i)=>{const b=document.createElement("button");b.className="option";b.textContent=choice;b.addEventListener("click",()=>{selected=i;document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("next").disabled=false;});$("options").appendChild(b);});
+ $("next").textContent=index===questions.length-1?"Submit Quiz":"Next Question";$("next").disabled=true;
+}
+function finish(){
+ if(finished)return;finished=true;clearInterval(clock);$("quizBody").hidden=true;$("bar").style.width="100%";
+ $("result").hidden=false;$("result").innerHTML=`<h2>Quiz Completed!</h2><p class="score">${score} / ${questions.length}</p><p>You answered ${score} question(s) correctly.</p><button class="primary" id="restart">Try Again</button>`;
+ $("restart").addEventListener("click",()=>location.reload());
+}
+$("next").addEventListener("click",()=>{if(selected===null)return;if(selected===questions[index].a)score++;index++;if(index<questions.length)showQuestion();else finish();});
+function updateTimer(){seconds--;const m=String(Math.floor(seconds/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");$("timer").textContent=`Time: ${m}:${s}`;if(seconds<=0)finish();}
+const clock=setInterval(updateTimer,1000);showQuestion();
+</script>
+</body>
+</html>
